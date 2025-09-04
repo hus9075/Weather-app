@@ -140,7 +140,7 @@
         <button class="search"><i class="fas fa-search"></i></button>
       </div>
       <div class="data-show">
-        <h3>Weather in <span class="city_name">Lahore</span></h3>
+        <h3>Weather in <span class="city_name"></span></h3>
         <h5 class="temp">00'C</h5>
         <div class="icon"></div>
         <p class="description">Fog</p>
@@ -156,13 +156,14 @@
   </div>
 
   <script>
-    const input = document.querySelector("input"),
+    let   input = document.querySelector("input"),
           btn = document.querySelector("button"),
           city_name = document.querySelector(".city_name"),
           temp = document.querySelector(".temp"),
           icon = document.querySelector(".icon"),
           description = document.querySelector(".description"),
           speed = document.querySelector(".speed");
+          
 
     function getWeather(city){
       // Current Weather
@@ -209,7 +210,7 @@
     }
 
     // Default City
-    getWeather("Lahore");
+    // getWeather("Lahore");
 
     btn.addEventListener("click", function(){
       if(input.value != ""){

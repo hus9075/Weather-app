@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Simple Weather App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #e0f7fa;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 { margin-bottom: 10px; }
+    #searchBox {
+      margin-bottom: 20px;
+    }
+    input {
+      padding: 8px;
+      width: 200px;
+    }
+    button {
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    #weather {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    #forecast {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 10px;
+      width: 100%;
+      max-width: 600px;
+    }
+    .hour {
+      background: #ffffffcc;
+      padding: 10px;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>Weather App</h1>
+
+  <div id="searchBox">
+    <input type="text" id="cityInput" placeholder="Enter city">
+    <button onclick="getWeather()">Search</button>
+  </div>
+
+  <div id="weather"></div>
+  <div id="forecast"></div>
+
+  <script>
+    let API_KEY = "f65e32faa80c40a876bd4112cd36e525"; // 
+
+    async function getWeather() {
+      let city = document.getElementById("cityInput").value;
+      if (!city) return alert("Please enter a city");
+
+      // Get coordinates first
+      let geoRes = await fetch(`https://api.openweathermap.org/geo/1.0/direct?q=${city}&limit=1&appid=${API_KEY}`);
+      let geoData = await geoRes.json();
+      if (!geoData.length) return alert("City not found");
+      let { lat, lon, name, country } = geoData[0];
+
+      // Get weather + hourly forecast
+      let res = await fetch(`https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&units=metric&appid=${API_KEY}`);
+      let data = await res.json();
+
+      // Current weather
+      let current = data.list[0];
+      document.getElementById("weather").innerHTML = `
+        <h2>${name}, ${country}</h2>
+        <p><b>${current.main.temp.toFixed(1)}°C</b> - ${current.weather[0].description}</p>
+      `;
+
+      // Hourly forecast (next 12 hours)
+      let forecastDiv = document.getElementById("forecast");
+      forecastDiv.innerHTML = "";
+      data.list.slice(0, 12).forEach(item => {
+        let time = new Date(item.dt * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        forecastDiv.innerHTML += `
+          <div class="hour">
+            <p>${time}</p>
+            <p>${item.main.temp.toFixed(1)}°C</p>
+            <p>${item.weather[0].main}</p>
+          </div>
+        `;
+      });
+    }
+  </script>
+</body>
+</html>
